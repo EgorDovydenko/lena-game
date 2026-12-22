@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Календарь для Элен</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.2"/>
+    </filter>
+    <pattern id="ging" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="#f8dad2"/>
+      <rect width="5" height="10" fill="#e48a78" opacity="0.65"/>
+      <rect width="10" height="5" fill="#e48a78" opacity="0.65"/>
+    </pattern>
+  </svg>
+
+  <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+
+  <button class="retie" id="retie" type="button" hidden>← завязать обратно</button>
+
+  <header class="hero">
+    <h1>адвент-календарь</h1>
+    <p>одно окошко каждый день до нового года</p>
+  </header>
+
+  <main class="stage">
+    <div class="scene" id="scene">
+      <div class="house-scale">
+        <div class="house" id="house">
+          <div class="shadow"></div>
+
+          <div class="face base-top"></div>
+          <div class="face base-edge front"></div>
+          <div class="face base-edge back"></div>
+          <div class="face base-edge left"></div>
+          <div class="face base-edge right"></div>
+
+          <div class="face wall back"><div class="ribbon ribbon-h"></div></div>
+          <div class="face wall side left"><div class="ribbon ribbon-h"></div><div class="ribbon ribbon-v"></div></div>
+          <div class="face wall side right"><div class="ribbon ribbon-h"></div><div class="ribbon ribbon-v"></div></div>
+
+          <div class="face gable back">
+            <svg viewBox="0 0 240 110" preserveAspectRatio="none">
+              <polygon class="gable-fill" points="0,110 120,0 240,110"/>
+              <polyline class="gable-line" points="0,110 120,0 240,110"/>
+              <circle class="gable-line" cx="120" cy="70" r="15"/>
+              <path class="gable-line thin" d="M105 70 H135 M120 55 V85"/>
+            </svg>
+          </div>
+
+          <div class="face roof left"><div class="ribbon ribbon-roof"></div></div>
+          <div class="face roof right"><div class="ribbon ribbon-roof"></div></div>
+
+          <div class="face facade" id="facade"></div>
+
+          <div class="face gable front">
+            <svg viewBox="0 0 240 110" preserveAspectRatio="none">
+              <polygon class="gable-fill" points="0,110 120,0 240,110"/>
+              <polyline class="gable-line" points="0,110 120,0 240,110"/>
+              <polyline class="gable-line thin" points="6,107 120,5 234,107"/>
+              <text x="120" y="92" text-anchor="middle">Календарь для Элен</text>
+            </svg>
+          </div>
+
+          <div class="door left">
+            <div class="door-side out"><div class="ribbon ribbon-h"></div></div>
+            <div class="door-side in"></div>
+          </div>
+          <div class="door right">
+            <div class="door-side out"><div class="ribbon ribbon-h"></div></div>
+            <div class="door-side in"></div>
+          </div>
+
+          <div class="bow-anchor">
+            <div class="pull-strip" id="pullStrip"></div>
+            <button class="bow" id="bow" type="button" aria-label="Потянуть за бантик и снять ленточку">
+              <svg viewBox="0 0 140 100">
+                <path d="M64 74 C56 82 46 90 34 98 L46 100 C56 92 64 84 70 78 Z"/>
+                <path d="M76 74 C86 82 96 90 108 98 L96 100 C86 92 78 84 70 78 Z"/>
+                <path d="M67 68 C50 38 14 28 10 52 C7 76 44 80 67 73 Z"/>
+                <path d="M73 68 C90 38 126 28 130 52 C133 76 96 80 73 73 Z"/>
+                <path class="bow-fold" d="M60 62 C44 50 26 46 22 54 M80 62 C96 50 114 46 118 54"/>
+                <ellipse cx="70" cy="70" rx="9" ry="8"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="tag-anchor">
+            <div class="tag" id="tag">
+              <svg viewBox="0 0 56 116">
+                <path class="tag-string" d="M28 0 C22 8 34 14 28 24"/>
+                <path class="tag-body" d="M10 36 L28 22 L46 36 L46 112 L10 112 Z"/>
+                <circle class="tag-hole" cx="28" cy="34" r="3.5"/>
+                <text x="28" y="74" text-anchor="middle" transform="rotate(90 28 74)">для тебя &lt;3</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </main>
+
+  <p class="caption-bottom">
+    У каждого дня с 25го по 31го есть свое окошко. Открыть за раз можно только одно новое окошко. Скорее снимай ленточку! Темные силы (предположительно DHL) могут украсть твой подарок, если ты не откроешь в нужную дату!
+  </p>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <div class="overlay" id="overlay" hidden>
+    <button class="overlay-close" id="overlayClose" type="button">← закрыть</button>
+    <article class="card" id="card"></article>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
