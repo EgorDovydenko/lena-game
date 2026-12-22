@@ -1,6 +1,8 @@
 const STORAGE_KEY = "elen-advent-2026";
 const CLOSED_HINT = "крути домик мышкой · потяни или нажми на бантик";
 const OPEN_HINT = "выбери окошко с сегодняшней датой";
+// TEMP: все окошки открываются без проверки даты. Потом вернуть false.
+const PREVIEW_ALL_DAYS = true;
 
 const CONTENT = {
   25: {
@@ -150,9 +152,14 @@ let toastTimer = 0;
 
 function loadState() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { opened: [], quizDone: false };
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    return {
+      opened: state.opened || [],
+      revealed: state.revealed || [],
+      quizDone: Boolean(state.quizDone),
+    };
   } catch {
-    return { opened: [], quizDone: false };
+    return { opened: [], revealed: [], quizDone: false };
   }
 }
 
@@ -194,6 +201,7 @@ function calendarDayNumber(now) {
 
 function windowStatus(day, state) {
   if (state.opened.includes(day)) return "done";
+  if (PREVIEW_ALL_DAYS) return "today";
   const today = calendarDayNumber(warsawNow());
   if (today < day) return "future";
   if (today === day) return "today";
@@ -274,7 +282,7 @@ function untie() {
     houseScale.classList.add("is-zoomed");
     houseState = "open";
     retie.hidden = false;
-    hint.textContent = OPEN_HINT;
+    hint.textContent = PREVIEW_ALL_DAYS ? "режим проверки: можно открыть любое окошко" : OPEN_HINT;
   }, 1400);
 }
 
@@ -405,10 +413,27 @@ function fillWindow(node, day) {
   else inside.classList.add("music");
 }
 
+function isRevealed(day, state = loadState()) {
+  return state.revealed.includes(day);
+}
+
+function markRevealed(day) {
+  const state = loadState();
+  if (!state.revealed.includes(day)) {
+    state.revealed.push(day);
+    saveState(state);
+  }
+  const node = facade.querySelector(`[data-day="${day}"]`);
+  if (node) fillWindow(node, day);
+}
+
 function renderWindows() {
   const state = loadState();
   facade.innerHTML = WINDOWS.map((item) => windowMarkup(item, windowStatus(item.day, state))).join("");
-  facade.querySelectorAll(".win.is-done").forEach((node) => fillWindow(node, Number(node.dataset.day)));
+  facade.querySelectorAll(".win.is-done").forEach((node) => {
+    const day = Number(node.dataset.day);
+    if (isRevealed(day, state)) fillWindow(node, day);
+  });
 }
 
 function handleWindowClick(day) {
@@ -433,7 +458,6 @@ function handleWindowClick(day) {
   const node = facade.querySelector(`[data-day="${day}"]`);
   node.classList.remove("is-today");
   node.classList.add("is-done");
-  fillWindow(node, day);
   requestAnimationFrame(() => node.classList.add("is-open"));
   setTimeout(() => openDay(day), 850);
 }
@@ -447,7 +471,7 @@ function closeOverlay() {
   card.innerHTML = "";
 }
 
-function setupScratch(wrap, hintEl) {
+function setupScratch(wrap, hintEl, onReveal) {
   const media = wrap.querySelector("img, video");
   const canvas = wrap.querySelector("canvas");
   const ctx = canvas.getContext("2d");
@@ -484,6 +508,7 @@ function setupScratch(wrap, hintEl) {
     canvas.style.pointerEvents = "none";
     if (hintEl) hintEl.hidden = true;
     if (media.tagName === "VIDEO") media.play().catch(() => {});
+    if (onReveal) onReveal();
   };
 
   const scratch = (event) => {
@@ -542,17 +567,28 @@ function scratchBlock(inner) {
   `;
 }
 
-function renderMediaDay(day) {
+function mediaMarkup(day) {
   const item = CONTENT[day];
-  const media = day === 27
+  return day === 27
     ? `<video src="${item.src}" controls playsinline preload="metadata"></video>`
     : `<img src="${item.src}" alt="Подарок ${day} декабря">`;
+}
+
+function renderMediaDay(day) {
+  const item = CONTENT[day];
+  const media = mediaMarkup(day);
+  const revealed = isRevealed(day);
   card.innerHTML = `
     <h2>${day} декабря</h2>
-    ${scratchBlock(media)}
+    ${revealed ? `<div class="scratch-wrap">${media}</div>` : scratchBlock(media)}
     <p class="day-caption">${item.caption}</p>
   `;
-  setupScratch(card.querySelector(".scratch-wrap"), card.querySelector(".scratch-hint"));
+  if (revealed) {
+    const video = card.querySelector("video");
+    if (video) video.play().catch(() => {});
+    return;
+  }
+  setupScratch(card.querySelector(".scratch-wrap"), card.querySelector(".scratch-hint"), () => markRevealed(day));
 }
 
 function renderStickers() {
@@ -572,15 +608,27 @@ function renderStickers() {
 }
 
 function renderRecoveredGift() {
+  const revealed = isRevealed(30);
   card.innerHTML = `
     <h2>30 декабря</h2>
     <p class="quiz-lead">Подарок вернули из лап DHL!</p>
     <div class="photo-pair">
-      ${CONTENT[30].photos.map((src, index) => scratchBlock(`<img src="${src}" alt="Возвращённый подарок ${index + 1}">`)).join("")}
+      ${CONTENT[30].photos.map((src, index) => {
+        const img = `<img src="${src}" alt="Возвращённый подарок ${index + 1}">`;
+        return revealed ? `<div class="scratch-wrap">${img}</div>` : scratchBlock(img);
+      }).join("")}
     </div>
     ${renderStickers()}
   `;
-  card.querySelectorAll(".scratch-wrap").forEach((wrap) => setupScratch(wrap, wrap.nextElementSibling));
+  if (revealed) return;
+
+  let left = CONTENT[30].photos.length;
+  card.querySelectorAll(".scratch-wrap").forEach((wrap) => {
+    setupScratch(wrap, wrap.nextElementSibling, () => {
+      left -= 1;
+      if (left === 0) markRevealed(30);
+    });
+  });
 }
 
 function renderQuiz(step = 0) {
