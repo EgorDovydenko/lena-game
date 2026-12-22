@@ -1,8 +1,7 @@
 const STORAGE_KEY = "elen-advent-2026";
 const CLOSED_HINT = "крути домик мышкой · потяни или нажми на бантик";
 const OPEN_HINT = "выбери окошко с сегодняшней датой";
-// TEMP: все окошки открываются без проверки даты. Потом вернуть false.
-const PREVIEW_ALL_DAYS = true;
+const PREVIEW_ALL_DAYS = false;
 
 const CONTENT = {
   25: {
