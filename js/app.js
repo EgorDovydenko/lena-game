@@ -27,7 +27,6 @@ const CONTENT = {
   },
   30: {
     caption: "Этот подарок украли DHL! Пройди викторину и сможешь вернуть подарок обратно. Есть только один правильный вариант ответа.",
-    photos: ["assets/days/day30_a.jpg", "assets/days/day30_b.jpg"],
   },
   31: {
     src: "assets/days/day31.png",
@@ -105,7 +104,7 @@ const THUMBS = {
   26: "assets/days/day26.png",
   28: "assets/days/day28.png",
   29: "assets/days/day29.jpeg",
-  30: "assets/days/day30_a.jpg",
+  30: "assets/stickers/sticker-01.png",
   31: "assets/days/day31.png",
 };
 
@@ -597,43 +596,28 @@ function renderMediaDay(day) {
 }
 
 function renderStickers() {
-  const links = Array.from({ length: 8 }, (_, index) => {
+  const previews = Array.from({ length: 8 }, (_, index) => {
     const n = String(index + 1).padStart(2, "0");
-    return `<a href="assets/stickers/sticker-${n}.png" download="elen-sticker-${n}.png"><img src="assets/stickers/sticker-${n}.png" alt="Стикер ${index + 1}"></a>`;
+    return `<figure class="sticker"><img src="assets/stickers/sticker-${n}.png" alt="Стикер ${index + 1}"></figure>`;
   }).join("");
 
   return `
     <h2>Стикерпак твой!</h2>
-    <p class="quiz-lead">Нажми на стикер, чтобы сохранить его, или скачай весь набор.</p>
+    <p class="quiz-lead">Добавь набор в Telegram и пользуйся стикерами в чатах.</p>
     <div class="quiz-actions">
-      <a class="btn" href="assets/stickers/stickerpack.zip" download="elen-stickerpack.zip">скачать стикерпак</a>
+      <a class="btn" href="https://t.me/addstickers/Helen183" target="_blank" rel="noopener noreferrer">добавить стикерпак в Telegram</a>
     </div>
-    <div class="stickers">${links}</div>
+    <div class="stickers">${previews}</div>
   `;
 }
 
 function renderRecoveredGift() {
-  const revealed = isRevealed(30);
+  markRevealed(30);
   card.innerHTML = `
     <h2>30 декабря</h2>
     <p class="quiz-lead">Подарок вернули из лап DHL!</p>
-    <div class="photo-pair">
-      ${CONTENT[30].photos.map((src, index) => {
-        const img = `<img src="${src}" alt="Возвращённый подарок ${index + 1}">`;
-        return revealed ? `<div class="scratch-wrap">${img}</div>` : scratchBlock(img);
-      }).join("")}
-    </div>
     ${renderStickers()}
   `;
-  if (revealed) return;
-
-  let left = CONTENT[30].photos.length;
-  card.querySelectorAll(".scratch-wrap").forEach((wrap) => {
-    setupScratch(wrap, wrap.nextElementSibling, () => {
-      left -= 1;
-      if (left === 0) markRevealed(30);
-    });
-  });
 }
 
 function renderQuiz(step = 0) {
