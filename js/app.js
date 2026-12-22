@@ -2,7 +2,7 @@ const STORAGE_KEY = "elen-advent-2026";
 const CLOSED_HINT = "крути домик мышкой · потяни или нажми на бантик";
 const OPEN_HINT = "выбери окошко с сегодняшней датой";
 // TEMP: все окошки открываются без проверки даты. Потом вернуть false.
-const PREVIEW_ALL_DAYS = false;
+const PREVIEW_ALL_DAYS = true;
 
 const CONTENT = {
   25: {
@@ -91,13 +91,13 @@ const QUIZ = [
 ];
 
 const WINDOWS = [
-  { day: 25, kind: "arch", x: 85, y: 14, w: 70, h: 72, deco: "bow" },
-  { day: 26, kind: "rect", x: 24, y: 100, w: 78, h: 62, deco: "flowers" },
-  { day: 27, kind: "round", x: 147, y: 98, w: 62, h: 62 },
-  { day: 28, kind: "rect", x: 24, y: 178, w: 78, h: 62, curtains: true },
-  { day: 29, kind: "arch", x: 138, y: 178, w: 78, h: 64, deco: "awning" },
-  { day: 30, kind: "rect", x: 24, y: 254, w: 78, h: 60, deco: "heart" },
-  { day: 31, kind: "rect", x: 138, y: 254, w: 78, h: 60, deco: "star" },
+  { day: 25, kind: "arch", x: 84, y: 12, w: 72, h: 76, deco: "bow", valance: true },
+  { day: 26, kind: "rect", x: 22, y: 102, w: 80, h: 62, deco: "flowers" },
+  { day: 27, kind: "round", x: 148, y: 100, w: 60, h: 60 },
+  { day: 28, kind: "rect", x: 22, y: 178, w: 80, h: 62, curtains: true, deco: "pots" },
+  { day: 29, kind: "arch", x: 138, y: 176, w: 80, h: 66, deco: "awning" },
+  { day: 30, kind: "rect", x: 22, y: 254, w: 80, h: 58, deco: "heart" },
+  { day: 31, kind: "rect", x: 138, y: 254, w: 80, h: 58, deco: "star" },
 ];
 
 const THUMBS = {
@@ -110,18 +110,22 @@ const THUMBS = {
 };
 
 const DECOS = {
-  bow: `<svg class="win-deco" viewBox="0 0 34 16" style="left:18px;top:-9px;width:34px;height:16px">
-    <path class="accent" d="M17 8 C11 1 3 1 3 7 C3 13 11 12 17 8 Z M17 8 C23 1 31 1 31 7 C31 13 23 12 17 8 Z"/>
-    <circle class="accent" cx="17" cy="8" r="2.6"/></svg>`,
-  flowers: `<svg class="win-deco" viewBox="0 0 82 18" style="left:-2px;bottom:-11px;width:82px;height:18px">
-    <circle class="accent" cx="20" cy="5" r="4"/><circle class="accent" cx="41" cy="4" r="4"/><circle class="accent" cx="62" cy="5" r="4"/>
-    <path class="leaf" d="M28 9 q4 -5 8 0 M48 9 q4 -5 8 0"/>
-    <rect x="8" y="8" width="66" height="9" rx="2"/></svg>`,
-  awning: `<svg class="win-deco" viewBox="0 0 82 14" style="left:-2px;top:-9px;width:82px;height:14px">
-    <path class="accent" d="M2 2 H80 V6 Q75 13 70 6 Q65 13 60 6 Q55 13 50 6 Q45 13 41 6 Q37 13 32 6 Q27 13 22 6 Q17 13 12 6 Q7 13 2 6 Z"/></svg>`,
-  heart: `<svg class="win-deco" viewBox="0 0 18 16" style="left:30px;top:-11px;width:18px;height:16px">
+  bow: `<svg class="win-deco" viewBox="0 0 36 18" style="left:18px;top:-2px;width:36px;height:18px">
+    <path class="accent" d="M18 10 C12 2 3 2 3 8 C3 14 12 13 18 10 Z M18 10 C24 2 33 2 33 8 C33 14 24 13 18 10 Z"/>
+    <circle class="accent" cx="18" cy="10" r="2.4"/></svg>`,
+  flowers: `<svg class="win-deco win-deco-sill" viewBox="0 0 80 20">
+    <circle class="accent" cx="18" cy="6" r="3.4"/><circle class="accent" cx="40" cy="5" r="3.6"/><circle class="accent" cx="62" cy="6" r="3.4"/>
+    <path class="leaf" d="M26 10 q4 -6 8 0 M46 10 q4 -6 8 0"/>
+    <rect x="6" y="10" width="68" height="8" rx="1.5"/></svg>`,
+  pots: `<svg class="win-deco win-deco-sill" viewBox="0 0 80 20">
+    <path class="leaf" d="M16 11 C12 3 22 2 23 10 C25 2 34 4 29 11"/>
+    <path class="leaf" d="M50 11 C46 3 56 2 57 10 C59 2 68 4 63 11"/>
+    <path d="M14 11 H32 L30 18 H16 Z M48 11 H66 L64 18 H50 Z"/></svg>`,
+  awning: `<svg class="win-deco" viewBox="0 0 74 16" style="left:3px;top:1px;width:74px;height:16px">
+    <path class="accent" d="M1 1 H73 V5 Q68 14 63 5 Q58 14 53 5 Q48 14 43 5 Q37 14 32 5 Q27 14 22 5 Q17 14 12 5 Q7 14 1 5 Z"/></svg>`,
+  heart: `<svg class="win-deco" viewBox="0 0 18 16" style="left:31px;top:-1px;width:18px;height:16px">
     <path class="accent" d="M9 15 C2 9 1 6 2 4 C3 1 7 1 9 4 C11 1 15 1 16 4 C17 6 16 9 9 15 Z"/></svg>`,
-  star: `<svg class="win-deco" viewBox="0 0 18 18" style="left:30px;top:-12px;width:18px;height:18px">
+  star: `<svg class="win-deco" viewBox="0 0 18 18" style="left:31px;top:-2px;width:18px;height:18px">
     <path class="accent" d="M9 1 L11.3 6.4 L17 6.8 L12.6 10.5 L14 16 L9 13 L4 16 L5.4 10.5 L1 6.8 L6.7 6.4 Z"/></svg>`,
 };
 
@@ -223,7 +227,7 @@ function setRotation(value) {
 }
 
 function fitScene() {
-  scale = Math.max(0.55, Math.min(1.05, (window.innerHeight - 250) / 520, (window.innerWidth - 20) / 440));
+  scale = Math.max(0.5, Math.min(1.05, (window.innerHeight - 340) / 520, (window.innerWidth - 24) / 440));
   scene.style.setProperty("--s", scale.toFixed(3));
 }
 
@@ -397,6 +401,7 @@ function windowMarkup(item, status) {
       <span class="win-glass">
         <span class="win-inside"></span>
         ${item.curtains ? '<span class="curtain l"></span><span class="curtain r"></span>' : ""}
+        ${item.valance ? '<span class="win-valance"></span>' : ""}
         <span class="shutter l"></span>
         <span class="shutter r"></span>
       </span>
